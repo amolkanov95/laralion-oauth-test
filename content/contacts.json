@@ -1,0 +1,20 @@
+{
+  "title": "Demo title",
+  "location": "Demo location",
+  "platforms": "Demo platforms",
+  "postal": "Demo postal",
+  "city": "Demo city",
+  "district": "Demo district",
+  "street": "Demo street",
+  "floor": "Demo floor",
+  "opens": "Demo opens",
+  "closes": "Demo closes",
+  "weekend": "Demo weekend",
+  "phone": "Demo phone",
+  "email": "Demo email",
+  "map": "https://example.org/",
+  "vk": "https://example.org/",
+  "headerVk": "https://example.org/",
+  "ozon": "https://example.org/",
+  "avito": "https://example.org/"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Demo name",
+  "title": "Demo title",
+  "description": "Demo description",
+  "keywords": "Demo keywords",
+  "socialTitle": "Demo socialTitle",
+  "socialDescription": "Demo socialDescription",
+  "alt": "Demo alt",
+  "twitterDescription": "Demo twitterDescription",
+  "logo": "/collections/sample.webp",
+  "share": "/collections/sample.webp",
+  "width": 64,
+  "height": 64,
+  "appDescription": "Demo appDescription"
+}

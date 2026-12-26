@@ -1,0 +1,76 @@
+{
+  "hero": {
+    "desktop": "/collections/sample.webp",
+    "desktopAlt": "Demo desktopAlt",
+    "mobile": "/collections/sample.webp",
+    "first": "Demo first",
+    "second": "Demo second",
+    "summary": "Demo summary",
+    "button": "Demo button"
+  },
+  "benefits": {
+    "title": "Demo title",
+    "title1": "Demo title1",
+    "body1": "Demo body1",
+    "title2": "Demo title2",
+    "body2": "Demo body2",
+    "title3": "Demo title3",
+    "body3": "Demo body3",
+    "title4": "Demo title4",
+    "body4": "Demo body4"
+  },
+  "story": {
+    "intro": "Demo intro",
+    "title": "Demo title"
+  },
+  "step1": {
+    "photo": "/collections/sample.webp",
+    "photoAlt": "Demo photoAlt",
+    "tab": "Demo tab",
+    "label": "Demo label",
+    "title": "Demo title",
+    "body": "Demo body"
+  },
+  "step2": {
+    "photo": "/collections/sample.webp",
+    "photoAlt": "Demo photoAlt",
+    "tab": "Demo tab",
+    "label": "Demo label",
+    "title": "Demo title",
+    "body": "Demo body"
+  },
+  "step3": {
+    "photo": "/collections/sample.webp",
+    "photoAlt": "Demo photoAlt",
+    "tab": "Demo tab",
+    "label": "Demo label",
+    "title": "Demo title",
+    "body": "Demo body"
+  },
+  "catalog": {
+    "first": "Demo first",
+    "second": "Demo second",
+    "empty": "Demo empty"
+  },
+  "about": {
+    "photo": "/collections/sample.webp",
+    "photoAlt": "Demo photoAlt",
+    "subtitle": "Demo subtitle",
+    "body": "Demo body",
+    "first": "Demo first",
+    "second": "Demo second",
+    "third": "Demo third",
+    "button": "Demo button"
+  },
+  "gift": {
+    "title": "Demo title",
+    "subtitle": "Demo subtitle",
+    "body": "Demo body",
+    "note": "Demo note",
+    "bag": "/collections/sample.webp",
+    "bagAlt": "Demo bagAlt",
+    "box": "/collections/sample.webp",
+    "boxAlt": "Demo boxAlt"
+  },
+  "tagline": "Demo tagline"
+}
