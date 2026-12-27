@@ -1,0 +1,89 @@
+name: Lara Lion release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: laralion-main
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'amolkanov95/laralion-oauth-test' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      bundle: ${{ steps.bundle.outputs.name }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Test and render
+        run: |
+          set -euo pipefail
+          /usr/bin/python3.12 -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r /dev/stdin <<'LOCK'
+          beautifulsoup4==4.14.3 --hash=sha256:0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb
+          PyYAML==6.0.3 --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+          soupsieve==2.8.3 --hash=sha256:ed64f2ba4eebeab06cc4962affce381647455978ffc1e36bb79a545b91f45a95
+          typing_extensions==4.15.0 --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
+          LOCK
+          node -e "require('node:assert/strict').match(require('node:fs').readFileSync('sample.txt','utf8'),/^demo-[AB]\n$/)"
+          python - <<'PY'
+          import yaml, bs4
+          from pathlib import Path
+          value = Path("sample.txt").read_text().strip()
+          assert yaml.safe_load("value: " + value)["value"] == value
+          page = "<title>" + value + "</title>\n"
+          assert bs4.BeautifulSoup(page, "html.parser").title.text == value
+          Path("index.html").write_text(page)
+          PY
+          mkdir "$RUNNER_TEMP/rendered"
+          cp --parents -- index.html llms.txt 404.html site.webmanifest css/header.css "$RUNNER_TEMP/rendered/"
+      - id: bundle
+        run: echo "name=rendered-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: ${{ runner.temp }}/rendered
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.build.outputs.bundle }}
+          path: ${{ runner.temp }}/rendered
+      - name: Promote verified commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          files=(index.html llms.txt 404.html site.webmanifest css/header.css)
+          for file in "${files[@]}"; do
+            src="$RUNNER_TEMP/rendered/$file"
+            test -f "$src" && test ! -L "$src" || exit 1
+            test "$(wc -c < "$src")" -le 10485760
+            test "$(git ls-tree HEAD -- "$file" | cut -d' ' -f1)" = 100644
+            git update-index --cacheinfo "100644,$(git hash-object -w --no-filters "$src"),$file"
+          done
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore: обновление витрины [bot]'
+          fi
+          test "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/site-ready
